@@ -1,3 +1,60 @@
+# AI-Powered Software Engineering: PetClinic MCP Agent
+
+## 1. Project Overview
+
+This project integrates an AI agent into the development workflow using the Model Context Protocol (MCP). By providing a Large Language Model (LLM) with custom tools, it autonomously analyzes Java source code, generates JUnit tests, and executes Maven builds. A key feature of this system is the autonomous feedback loop: the agent reads terminal errors and self-corrects code formatting issues to ensure a successful build.
+
+## 2. Complete MCP Tool API Documentation
+
+The AI agent is powered by a Python `FastMCP` server located in `CodeBase/server.py`. It exposes three primary tools:
+
+- **`read_java_file(file_path: str) -> str`**
+  - **Description:** Reads and returns the contents of a specified Java file. Used by the AI to analyze the codebase before generating tests.
+- **`write_new_test(file_path: str, content: str) -> str`**
+  - **Description:** Injects newly generated AI test code directly into the Spring PetClinic test directory.
+- **`run_petclinic_tests() -> str`**
+  - **Description:** Executes `./mvnw test` and returns the `stdout` and `stderr`. This allows the AI to react to test failures or formatting errors in real-time.
+
+## 3. Installation and Configuration Guide
+
+### Prerequisites
+
+- Python 3.10+
+- `uv` (Fast Python package installer)
+- Java 17+ (for Spring PetClinic)
+
+### Setup Instructions
+
+1. **Navigate to the server directory:**
+   `cd CodeBase`
+2. **Create the environment:**
+   `uv venv`
+3. **Activate the environment:**
+   `source .venv/bin/activate`
+4. **Install dependencies:**
+   `uv pip install fastmcp`
+5. **Start the MCP Server:**  
+   `python3 server.py`
+
+## 4. Coverage Improvement Results
+
+Through the use of these tools, the AI agent successfully improved the test coverage metrics for the `org.springframework.samples.petclinic.owner` package.
+
+| Metric                     | Before AI | After AI | Improvement |
+| :------------------------- | :-------- | :------- | :---------- |
+| **Branch Coverage**        | 82%       | 83%      | +1%         |
+| **Total Project Coverage** | 84%       | 85%      | +1%         |
+| **Missed Instructions**    | 107       | 105      | -2          |
+
+## 5. Troubleshooting and FAQ
+
+- **Q: Why did the AI run formatting tools?**
+  - **A:** The project uses strict Checkstyle rules. The AI agent is programmed to recognize "Checkstyle" or "formatting" failures in the Maven output and automatically run `./mvnw spring-javaformat:apply` to fix them.
+- **Q: How is the tool auditable?**
+  - **A:** All changes made by the AI are tracked in the Git history with specific commit messages detailing the test generation and coverage improvements.
+
+---
+
 # Spring PetClinic Sample Application [![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml)[![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml)
 
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/spring-projects/spring-petclinic) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=7517918)
@@ -10,7 +67,6 @@ See the presentation here:
 > **Note:** These slides refer to a legacy, pre–Spring Boot version of Petclinic and may not reflect the current Spring Boot–based implementation.  
 > For up-to-date information, please refer to this repository and its documentation.
 
-
 ## Run Petclinic locally
 
 Spring Petclinic is a [Spring Boot](https://spring.io/guides/gs/spring-boot) application built using [Maven](https://spring.io/guides/gs/maven/) or [Gradle](https://spring.io/guides/gs/gradle/).
@@ -22,11 +78,13 @@ You first need to clone the project locally:
 git clone https://github.com/spring-projects/spring-petclinic.git
 cd spring-petclinic
 ```
+
 If you are using Maven, you can start the application on the command-line as follows:
 
 ```bash
 ./mvnw spring-boot:run
 ```
+
 With Gradle, the command is as follows:
 
 ```bash
@@ -105,7 +163,7 @@ The following items should be installed in your system:
 - [Git command line tool](https://help.github.com/articles/set-up-git)
 - Your preferred IDE
   - Eclipse with the m2e plugin. Note: when m2e is available, there is a m2 icon in `Help -> About` dialog. If m2e is
-  not there, follow the installation process [here](https://www.eclipse.org/m2e/)
+    not there, follow the installation process [here](https://www.eclipse.org/m2e/)
   - [Spring Tools Suite](https://spring.io/tools) (STS)
   - [IntelliJ IDEA](https://www.jetbrains.com/idea/)
   - [VS Code](https://code.visualstudio.com)
@@ -114,35 +172,34 @@ The following items should be installed in your system:
 
 1. On the command line run:
 
-    ```bash
-    git clone https://github.com/spring-projects/spring-petclinic.git
-    ```
+   ```bash
+   git clone https://github.com/spring-projects/spring-petclinic.git
+   ```
 
 1. Inside Eclipse or STS:
 
-    Open the project via `File -> Import -> Maven -> Existing Maven project`, then select the root directory of the cloned repo.
+   Open the project via `File -> Import -> Maven -> Existing Maven project`, then select the root directory of the cloned repo.
 
-    Then either build on the command line `./mvnw generate-resources` or use the Eclipse launcher (right-click on project and `Run As -> Maven install`) to generate the CSS. Run the application's main method by right-clicking on it and choosing `Run As -> Java Application`.
+   Then either build on the command line `./mvnw generate-resources` or use the Eclipse launcher (right-click on project and `Run As -> Maven install`) to generate the CSS. Run the application's main method by right-clicking on it and choosing `Run As -> Java Application`.
 
 1. Inside IntelliJ IDEA:
 
-    In the main menu, choose `File -> Open` and select the Petclinic [pom.xml](pom.xml). Click on the `Open` button.
+   In the main menu, choose `File -> Open` and select the Petclinic [pom.xml](pom.xml). Click on the `Open` button.
+   - CSS files are generated from the Maven build. You can build them on the command line `./mvnw generate-resources` or right-click on the `spring-petclinic` project then `Maven -> Generates sources and Update Folders`.
 
-    - CSS files are generated from the Maven build. You can build them on the command line `./mvnw generate-resources` or right-click on the `spring-petclinic` project then `Maven -> Generates sources and Update Folders`.
-
-    - A run configuration named `PetClinicApplication` should have been created for you if you're using a recent Ultimate version. Otherwise, run the application by right-clicking on the `PetClinicApplication` main class and choosing `Run 'PetClinicApplication'`.
+   - A run configuration named `PetClinicApplication` should have been created for you if you're using a recent Ultimate version. Otherwise, run the application by right-clicking on the `PetClinicApplication` main class and choosing `Run 'PetClinicApplication'`.
 
 1. Navigate to the Petclinic
 
-    Visit [http://localhost:8080](http://localhost:8080) in your browser.
+   Visit [http://localhost:8080](http://localhost:8080) in your browser.
 
 ## Looking for something in particular?
 
-|Spring Boot Configuration | Class or Java property files  |
-|--------------------------|---|
-|The Main Class | [PetClinicApplication](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java) |
-|Properties Files | [application.properties](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/resources) |
-|Caching | [CacheConfiguration](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java) |
+| Spring Boot Configuration | Class or Java property files                                                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Main Class            | [PetClinicApplication](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java)    |
+| Properties Files          | [application.properties](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/resources)                                                             |
+| Caching                   | [CacheConfiguration](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java) |
 
 ## Interesting Spring Petclinic branches and forks
 
@@ -156,17 +213,17 @@ GitHub org is the "canonical" implementation based on Spring Boot and Thymeleaf.
 One of the best parts about working on the Spring Petclinic application is that we have the opportunity to work in direct contact with many Open Source projects. We found bugs/suggested improvements on various topics such as Spring, Spring Data, Bean Validation and even Eclipse! In many cases, they've been fixed/implemented in just a few days.
 Here is a list of them:
 
-| Name | Issue |
-|------|-------|
-| Spring JDBC: simplify usage of NamedParameterJdbcTemplate | [SPR-10256](https://github.com/spring-projects/spring-framework/issues/14889) and [SPR-10257](https://github.com/spring-projects/spring-framework/issues/14890) |
-| Bean Validation / Hibernate Validator: simplify Maven dependencies and backward compatibility |[HV-790](https://hibernate.atlassian.net/browse/HV-790) and [HV-792](https://hibernate.atlassian.net/browse/HV-792) |
-| Spring Data: provide more flexibility when working with JPQL queries | [DATAJPA-292](https://github.com/spring-projects/spring-data-jpa/issues/704) |
+| Name                                                                                          | Issue                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spring JDBC: simplify usage of NamedParameterJdbcTemplate                                     | [SPR-10256](https://github.com/spring-projects/spring-framework/issues/14889) and [SPR-10257](https://github.com/spring-projects/spring-framework/issues/14890) |
+| Bean Validation / Hibernate Validator: simplify Maven dependencies and backward compatibility | [HV-790](https://hibernate.atlassian.net/browse/HV-790) and [HV-792](https://hibernate.atlassian.net/browse/HV-792)                                             |
+| Spring Data: provide more flexibility when working with JPQL queries                          | [DATAJPA-292](https://github.com/spring-projects/spring-data-jpa/issues/704)                                                                                    |
 
 ## Contributing
 
 The [issue tracker](https://github.com/spring-projects/spring-petclinic/issues) is the preferred channel for bug reports, feature requests and submitting pull requests.
 
-For pull requests, editor preferences are available in the [editor config](.editorconfig) for easy use in common text editors. Read more and download plugins at <https://editorconfig.org>. All commits must include a __Signed-off-by__ trailer at the end of each commit message to indicate that the contributor agrees to the Developer Certificate of Origin.
+For pull requests, editor preferences are available in the [editor config](.editorconfig) for easy use in common text editors. Read more and download plugins at <https://editorconfig.org>. All commits must include a **Signed-off-by** trailer at the end of each commit message to indicate that the contributor agrees to the Developer Certificate of Origin.
 For additional details, please refer to the blog post [Hello DCO, Goodbye CLA: Simplifying Contributions to Spring](https://spring.io/blog/2025/01/06/hello-dco-goodbye-cla-simplifying-contributions-to-spring).
 
 ## License
